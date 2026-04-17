@@ -1,0 +1,705 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#f8f9fc;color:#1a1a2e;font-family:'Segoe UI',Arial,sans-serif;min-height:100vh;}
+.app{max-width:900px;margin:0 auto;padding:1rem;}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);}
+
+.hero{border-radius:18px;padding:2rem 1.5rem;margin-bottom:1.25rem;background:#1a1a2e;color:#fff;text-align:center;}
+.hero-top{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:.5rem;}
+.hero h1{font-size:24px;font-weight:700;margin-bottom:6px;}
+.hero p{font-size:14px;opacity:.75;margin-bottom:1rem;}
+.hero-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.hero-pill{background:rgba(255, 255, 255, 0.603);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:4px 14px;font-size:12px;color:#fff;}
+
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;}
+.ntab{padding:8px 16px;border-radius:10px;border:1.5px solid #e2e5ef;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;background:#fff;color:#666;}
+.ntab:hover{border-color:#4f46e5;color:#4f46e5;}
+.ntab.on{background:#1a1a2e;color:#fff;border-color:#1a1a2e;}
+
+.sec{display:none;}.sec.on{display:block;}
+
+.card{background:#fff;border:1px solid #e2e5ef;border-radius:14px;padding:1.25rem;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,.04);}
+.card-hdr{display:flex;align-items:center;gap:10px;margin-bottom:1rem;}
+.card-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.card-ttl{font-size:17px;font-weight:700;color:#1a1a2e;}
+.card-sub{font-size:13px;color:#888;}
+
+.instr{border-left:3px solid #4f46e5;border-radius:0 8px 8px 0;background:#eef2ff;padding:10px 14px;margin-bottom:1rem;font-size:13px;color:#3730a3;}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:9px;border:1.5px solid #e2e5ef;background:#fff;color:#1a1a2e;font-size:14px;cursor:pointer;font-weight:600;transition:all .2s;}
+.btn:hover{border-color:#4f46e5;color:#4f46e5;}
+.btn.pri{background:#1a1a2e;color:#fff;border-color:#1a1a2e;}
+.btn.pri:hover{background:#312e81;}
+.btn.green{background:#059669;color:#fff;border-color:#059669;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:1rem;}
+
+.progress-wrap{background:#f1f5f9;border-radius:20px;height:8px;overflow:hidden;margin-bottom:1rem;}
+.progress-bar{height:8px;border-radius:20px;background:#4f46e5;transition:width .4s;}
+
+.sound-btn{display:inline-flex;align-items:center;gap:4px;background:#eef2ff;border:1.5px solid #c7d2fe;border-radius:8px;padding:5px 10px;cursor:pointer;font-size:12px;color:#4f46e5;font-weight:700;transition:all .2s;}
+.sound-btn:hover{background:#c7d2fe;}
+.sound-btn.playing{background:#4f46e5;color:#fff;}
+
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;}
+.vcard{border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;border:1.5px solid #e2e5ef;background:#fafbff;transition:all .2s;}
+.vcard:hover{transform:scale(1.04);border-color:#c7d2fe;}
+.vcard.open{border-color:#4f46e5;background:#eef2ff;}
+.vcard-emoji{font-size:36px;display:block;margin-bottom:6px;}
+.vcard-en{font-size:14px;font-weight:700;color:#4f46e5;}
+.vcard-pron{font-size:10px;font-style:italic;color:#aaa;margin:2px 0;}
+.vcard-es{font-size:12px;color:#1a1a2e;display:none;margin-top:2px;}
+.vcard-ex{font-size:11px;font-style:italic;color:#4f46e588;display:none;margin-top:3px;}
+.vcard.open .vcard-es,.vcard.open .vcard-ex{display:block;}
+.vcard-hint{font-size:11px;color:#bbb;margin-top:3px;}
+.vcard.open .vcard-hint{display:none;}
+
+.cat-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+.ctab{padding:6px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid #e2e5ef;background:#fff;color:#666;transition:all .2s;}
+.ctab.on{background:#1a1a2e;color:#fff;border-color:#1a1a2e;}
+
+.q-box{border-radius:12px;padding:1.25rem;margin-bottom:1rem;background:#fafbff;border:1px solid #e2e5ef;}
+.q-txt{font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:1rem;line-height:1.5;}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.opt{padding:12px;border-radius:9px;border:1.5px solid #e2e5ef;background:#fff;font-size:14px;font-weight:600;cursor:pointer;text-align:center;transition:all .15s;color:#1a1a2e;}
+.opt:hover{border-color:#4f46e5;background:#eef2ff;color:#4f46e5;}
+.opt.ok{border-color:#059669;background:#ecfdf5;color:#047857;}
+.opt.err{border-color:#dc2626;background:#fef2f2;color:#dc2626;}
+
+.score-box{border-radius:12px;padding:1rem;text-align:center;margin-top:1rem;background:#fafbff;border:1px solid #e2e5ef;}
+.score-num{font-size:34px;font-weight:800;color:#4f46e5;}
+.score-lbl{font-size:13px;color:#888;margin-top:4px;}
+
+.audio-player{background:#fafbff;border:1px solid #e2e5ef;border-radius:12px;padding:1rem;margin-bottom:1rem;}
+.audio-title{font-size:13px;font-weight:700;color:#4f46e5;margin-bottom:.75rem;}
+.audio-btn{display:inline-flex;align-items:center;gap:8px;background:#1a1a2e;border:none;border-radius:9px;padding:10px 18px;cursor:pointer;font-size:14px;color:#fff;font-weight:700;transition:all .2s;margin-right:8px;margin-bottom:6px;}
+.audio-btn:hover{background:#312e81;}
+.audio-btn.playing{background:#4f46e5;}
+.audio-status{font-size:12px;color:#888;margin-top:.5rem;}
+
+.reading-text{background:#fafbff;border:1px solid #e2e5ef;border-radius:12px;padding:1.25rem;font-size:15px;line-height:1.9;color:#1a1a2e;margin-bottom:1rem;}
+.reading-text strong{color:#4f46e5;}
+
+.fill-row{padding:12px 0;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+.fill-row:last-child{border-bottom:none;}
+.fill-sent{font-size:15px;color:#1a1a2e;display:flex;align-items:center;flex-wrap:wrap;gap:5px;line-height:1.9;}
+.fill-inp{border:none;border-bottom:2px solid #c7d2fe;background:transparent;font-size:15px;width:110px;outline:none;color:#4f46e5;font-weight:700;padding:2px 4px;text-align:center;}
+.fill-inp:focus{border-bottom-color:#4f46e5;}
+.fill-inp.ok{border-bottom-color:#059669;color:#047857;}
+.fill-inp.err{border-bottom-color:#dc2626;color:#dc2626;}
+.fill-hint{font-size:12px;color:#bbb;font-style:italic;}
+
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:0 auto;}
+.mem-card{border-radius:11px;height:80px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:1.5px solid #e2e5ef;background:#fafbff;font-size:13px;font-weight:700;transition:all .2s;color:#aaa;gap:3px;text-align:center;padding:6px;}
+.mem-card.face{background:#eef2ff;color:#1a1a2e;border-color:#c7d2fe;}
+.mem-card.matched{border-color:#059669;background:#ecfdf5;color:#047857;}
+.mem-card.wf{border-color:#dc2626;background:#fef2f2;}
+
+.dialog-line{margin-bottom:.75rem;display:flex;align-items:flex-start;gap:8px;}
+.dialog-sp{font-weight:700;min-width:90px;flex-shrink:0;font-size:14px;}
+.dialog-txt{flex:1;}
+.dialog-speech{color:#1a1a2e;font-size:14px;}
+.dialog-tr{font-size:12px;color:#aaa;font-style:italic;display:none;}
+
+.hw-block{background:#fafbff;border-radius:12px;padding:1rem;margin-bottom:1rem;border:1px solid #e2e5ef;}
+.hw-title{font-size:14px;font-weight:700;color:#4f46e5;margin-bottom:.5rem;display:flex;align-items:center;gap:6px;}
+.hw-body{font-size:13px;color:#555;line-height:1.9;}
+
+.ag-item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f1f5f9;}
+.ag-item:last-child{border-bottom:none;}
+.ag-time{font-size:12px;border-radius:8px;padding:3px 10px;min-width:72px;text-align:center;flex-shrink:0;margin-top:2px;font-weight:700;color:#fff;}
+.ag-txt{font-size:14px;color:#1a1a2e;line-height:1.5;}
+.ag-txt small{color:#999;font-size:12px;}
+
+.tip{display:flex;gap:10px;background:#fffbeb;border-radius:10px;padding:10px 14px;margin-bottom:.75rem;font-size:13px;color:#92400e;border:1px solid #fde68a;}
+</style>
+</head>
+<body>
+<div class="app">
+<h2 class="sr-only">Clase de inglés para principiantes: Vocabulario de objetos</h2>
+
+<div class="hero">
+  <div class="hero-top">
+    <span style="font-size:28px;">📚</span>
+    <h1>English for Beginners — Objetos</h1>
+  </div>
+  <p>Clase de 40 minutos · Vocabulario de objetos desde cero · Con audio, lectura y escritura</p>
+  <div class="hero-pills">
+    <span class="hero-pill">40 minutos</span>
+    <span class="hero-pill">Nivel 0 — Principiante</span>
+    <span class="hero-pill">🔊 Audio incluido</span>
+    <span class="hero-pill">+30 objetos</span>
+  </div>
+</div>
+
+<div class="nav" id="nav"></div>
+
+<!-- AGENDA -->
+<div class="sec on" id="sec-agenda">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#eef2ff;">📋</div>
+      <div><div class="card-ttl">Plan de la clase — 40 minutos</div><div class="card-sub">Paso a paso, desde cero</div></div>
+    </div>
+    <div class="ag-item"><span class="ag-time" style="background:#4f46e5;">0–3 min</span><div class="ag-txt"><strong>Bienvenida y objetivo de la clase</strong><br><small>¿Para qué sirve aprender vocabulario? Explicación breve</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#0891b2;">3–15 min</span><div class="ag-txt"><strong>Lección: Vocabulario de objetos</strong><br><small>Más de 30 objetos en 4 categorías. Toca cada tarjeta, escucha y repite</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#059669;">15–22 min</span><div class="ag-txt"><strong>Listening — Escucha y comprende</strong><br><small>Audio de una conversación simple con los objetos aprendidos</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#d97706;">22–28 min</span><div class="ag-txt"><strong>Reading — Lectura comprensiva</strong><br><small>Un texto corto para leer y entender</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#dc2626;">28–35 min</span><div class="ag-txt"><strong>Writing — Escribe en inglés</strong><br><small>Completa oraciones simples con las palabras aprendidas</small></div></div>
+    <div class="ag-item"><span class="ag-time" style="background:#7c3aed;">35–40 min</span><div class="ag-txt"><strong>Memory — Juego de parejas</strong><br><small>Refuerza lo aprendido jugando</small></div></div>
+  </div>
+  <div class="tip">💡 Usa los botones de arriba para navegar entre secciones. ¡Sigue el orden de la agenda para la mejor experiencia!</div>
+</div>
+
+<!-- LECCIÓN -->
+<div class="sec" id="sec-leccion">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#eef2ff;">🗂</div>
+      <div><div class="card-ttl">Vocabulario de objetos</div><div class="card-sub">Toca cada tarjeta · Escucha · Repite en voz alta</div></div>
+    </div>
+    <div class="instr">Haz clic en cada tarjeta para ver el significado en español y un ejemplo. Luego presiona 🔊 para escuchar cómo se pronuncia. <strong>Repite cada palabra en voz alta al menos 2 veces.</strong></div>
+    <div class="cat-tabs" id="ctabs"></div>
+    <div class="vocab-grid" id="vocab-grid"></div>
+    <div class="btn-row">
+      <button class="btn pri" onclick="revealAll()">Mostrar todo</button>
+      <button class="btn" onclick="hideAll()">Ocultar todo</button>
+    </div>
+  </div>
+  <div class="card" style="background:#fffbeb;border-color:#fde68a;">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#fef3c7;">💡</div>
+      <div><div class="card-ttl" style="color:#92400e;">Dato importante para principiantes</div></div>
+    </div>
+    <p style="font-size:14px;color:#78350f;line-height:1.7;">En inglés, los objetos llevan el artículo <strong>"a"</strong> o <strong>"an"</strong> cuando son singular. Usa <strong>"a"</strong> antes de consonante: <em>a book</em>, <em>a chair</em>. Usa <strong>"an"</strong> antes de vocal: <em>an umbrella</em>, <em>an apple</em>. ¡Es muy sencillo!</p>
+  </div>
+</div>
+
+<!-- LISTENING -->
+<div class="sec" id="sec-listening">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#ecfdf5;">🎧</div>
+      <div><div class="card-ttl">Listening — Escucha el diálogo</div><div class="card-sub">Una conversación simple en inglés</div></div>
+    </div>
+    <div class="instr">Primero escucha el audio completo sin leer. Luego escúchalo de nuevo y lee al mismo tiempo. Por último, activa la traducción para verificar que entendiste.</div>
+    <div class="audio-player">
+      <div class="audio-title">🔊 Diálogo: In the classroom — En el salón de clase</div>
+      <button class="audio-btn" id="btn-full-audio" onclick="playFullDialog()">▶ Escuchar diálogo</button>
+      <button class="audio-btn" style="background:#374151;" onclick="stopAudio()">⏹ Detener</button>
+      <div class="audio-status" id="audio-status">Presiona ▶ para escuchar</div>
+    </div>
+    <div id="dialog-content"></div>
+    <div class="btn-row">
+      <button class="btn" id="btn-tr" onclick="toggleTr()">Mostrar traducción</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#ecfdf5;">✅</div>
+      <div><div class="card-ttl">Preguntas de comprensión</div><div class="card-sub">¿Entendiste el diálogo?</div></div>
+    </div>
+    <div class="instr">Responde estas preguntas basándote en el diálogo que escuchaste. No te preocupes si no sabes todo, ¡es normal al inicio!</div>
+    <div id="listen-qs"></div>
+  </div>
+</div>
+
+<!-- READING -->
+<div class="sec" id="sec-reading">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#fffbeb;">📖</div>
+      <div><div class="card-ttl">Reading — Lectura</div><div class="card-sub">Lee el texto y responde las preguntas</div></div>
+    </div>
+    <div class="instr">Lee el texto en voz alta. Las palabras en azul son vocabulario de la clase. Puedes presionar 🔊 en cada párrafo para escuchar la pronunciación.</div>
+    <div class="audio-player">
+      <div class="audio-title">🔊 Escuchar texto completo</div>
+      <button class="audio-btn" id="btn-read-audio" onclick="playReadingAudio()">▶ Escuchar lectura</button>
+      <button class="audio-btn" style="background:#374151;" onclick="stopAudio()">⏹ Detener</button>
+      <div class="audio-status" id="read-audio-status">Presiona ▶ para escuchar el texto</div>
+    </div>
+    <div class="reading-text" id="reading-text"></div>
+    <div class="card-hdr" style="margin-top:.75rem;"><div class="card-ico" style="background:#fffbeb;">❓</div><div><div class="card-ttl">Preguntas de comprensión</div></div></div>
+    <div id="reading-qs"></div>
+  </div>
+</div>
+
+<!-- WRITING -->
+<div class="sec" id="sec-writing">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#fef2f2;">✍️</div>
+      <div><div class="card-ttl">Writing — Escritura</div><div class="card-sub">Completa las oraciones con la palabra correcta</div></div>
+    </div>
+    <div class="instr">Lee la oración. La pista entre paréntesis indica qué objeto va en el espacio. Escribe la palabra en inglés. ¡Revisa tu lista de vocabulario si necesitas ayuda!</div>
+    <div id="fill-area"></div>
+    <div class="btn-row">
+      <button class="btn pri" onclick="checkFill()">Verificar respuestas</button>
+      <button class="btn" onclick="revealFill()">Ver respuestas</button>
+      <button class="btn" onclick="resetFill()">Reiniciar</button>
+    </div>
+    <div class="score-box" id="fill-score" style="display:none;">
+      <div class="score-num" id="fill-snum">0/10</div>
+      <div class="score-lbl">Respuestas correctas</div>
+    </div>
+  </div>
+</div>
+
+<!-- MEMORY -->
+<div class="sec" id="sec-memory">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#f5f3ff;">🃏</div>
+      <div><div class="card-ttl">Memory — Juego de parejas</div><div class="card-sub">Inglés ↔ Español</div></div>
+    </div>
+    <div class="instr">Haz clic en dos tarjetas. Si la palabra en inglés y su significado en español coinciden, ¡encontraste una pareja! Al acertar, escucharás la pronunciación.</div>
+    <div class="memory-grid" id="memory-grid"></div>
+    <div class="score-box">
+      <div class="score-num" id="mem-score">0 / 8</div>
+      <div class="score-lbl">Parejas encontradas</div>
+    </div>
+    <div id="mem-win" style="display:none;border-radius:10px;padding:1rem;background:#ecfdf5;border:2px solid #059669;text-align:center;font-size:16px;font-weight:800;color:#047857;margin-top:.75rem;">¡¡Excelente!! ¡Encontraste todas las parejas! 🎉</div>
+    <div class="btn-row"><button class="btn pri" onclick="startMemory()">Nuevo juego</button></div>
+  </div>
+</div>
+
+<!-- TAREA -->
+<div class="sec" id="sec-tarea">
+  <div class="card">
+    <div class="card-hdr">
+      <div class="card-ico" style="background:#ecfdf5;">📝</div>
+      <div><div class="card-ttl">Tarea para casa</div><div class="card-sub">20 minutos · Listening + Reading + Writing · Todo incluido aquí</div></div>
+    </div>
+    <div class="instr">No necesitas buscar nada externo. ¡Todo el material está aquí! Hazla el día siguiente a la clase para reforzar lo aprendido.</div>
+
+    <div class="hw-block">
+      <div class="hw-title">🎧 Tarea 1 — Listening: Escucha el nuevo audio</div>
+      <div style="margin-bottom:.75rem;">
+        <div class="audio-player" style="background:#fff;">
+          <div class="audio-title">🔊 Nuevo diálogo: At home — En casa</div>
+          <button class="audio-btn" id="hw-audio-btn" onclick="playHWDialog()">▶ Escuchar diálogo de tarea</button>
+          <button class="audio-btn" style="background:#374151;" onclick="stopHWAudio()">⏹ Detener</button>
+          <div class="audio-status" id="hw-audio-status">Presiona ▶ para escuchar</div>
+        </div>
+        <div id="hw-dialog"></div>
+        <div class="btn-row"><button class="btn" id="hw-tr-btn" onclick="toggleHWTr()">Mostrar traducción</button></div>
+      </div>
+      <div class="hw-body" style="margin-top:.5rem;">
+        <strong style="color:#4f46e5;">Preguntas de comprensión:</strong><br>
+        1. ¿Qué objeto busca la mamá? <em style="color:#bbb;">(Respuesta: a lamp / una lámpara)</em><br>
+        2. ¿Dónde está el objeto? <em style="color:#bbb;">(Respuesta: on the table / sobre la mesa)</em><br>
+        3. ¿Qué objeto necesita el papá? <em style="color:#bbb;">(Respuesta: the remote control / el control remoto)</em>
+      </div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">📖 Tarea 2 — Reading: Lee el nuevo texto</div>
+      <div style="margin-bottom:.75rem;">
+        <button class="audio-btn" id="hw-read-btn" onclick="playHWReading()" style="margin-bottom:.5rem;">▶ Escuchar texto</button>
+        <button class="audio-btn" style="background:#374151;margin-bottom:.5rem;" onclick="stopHWAudio()">⏹ Detener</button>
+        <div class="audio-status" id="hw-read-status"></div>
+        <div class="reading-text" style="margin-top:.5rem;">
+          This is my <strong>bedroom</strong>. I have a <strong>bed</strong>, a <strong>lamp</strong>, and a <strong>mirror</strong> in my room. On my <strong>desk</strong>, I have a <strong>notebook</strong>, a <strong>pencil</strong>, and my <strong>phone</strong>. Next to the door, there is an <strong>umbrella</strong>. I always put my <strong>keys</strong> in my <strong>bag</strong>. My bedroom is small, but I love it!
+        </div>
+      </div>
+      <div class="hw-body">
+        <strong style="color:#4f46e5;">Preguntas del texto:</strong><br>
+        1. ¿Qué hay sobre el escritorio (desk)? <em style="color:#bbb;">(a notebook, a pencil, and a phone)</em><br>
+        2. ¿Qué hay junto a la puerta? <em style="color:#bbb;">(an umbrella)</em><br>
+        3. ¿Dónde pone sus llaves? <em style="color:#bbb;">(in a bag)</em>
+      </div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">✍️ Tarea 3 — Writing: Completa las oraciones</div>
+      <div id="hw-fill-area"></div>
+      <div class="btn-row">
+        <button class="btn pri" onclick="checkHWFill()">Verificar</button>
+        <button class="btn" onclick="revealHWFill()">Ver respuestas</button>
+        <button class="btn" onclick="resetHWFill()">Reiniciar</button>
+      </div>
+      <div class="score-box" id="hw-fill-score" style="display:none;">
+        <div class="score-num" id="hw-fill-snum">0/6</div>
+        <div class="score-lbl">Respuestas correctas</div>
+      </div>
+    </div>
+
+    <div class="hw-block">
+      <div class="hw-title">🧠 Tarea 4 — Bonus: Escribe 5 oraciones propias</div>
+      <div class="hw-body">
+        Usando los objetos que aprendiste, escribe 5 oraciones en inglés en un papel. Usa el modelo de guía:<br><br>
+        <span style="color:#4f46e5;font-style:italic;">"I have a <strong>book</strong> on my desk."</span><br>
+        <span style="color:#4f46e5;font-style:italic;">"There is a <strong>mirror</strong> in my room."</span><br>
+        <span style="color:#4f46e5;font-style:italic;">"My <strong>phone</strong> is on the table."</span><br><br>
+        <span style="color:#999;">¡No importa si cometes errores! Lo importante es intentarlo.</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+function speak(text,cb){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US';u.rate=0.84;u.pitch=1.05;
+  if(cb)u.onend=cb;
+  window.speechSynthesis.speak(u);
+}
+
+const cats=[
+  {id:'casa',label:'🏠 En casa',color:'#4f46e5',items:[
+    {e:'🪑',en:'Chair',es:'Silla',p:'/tʃɛr/',ex:'"I sit on a chair."'},
+    {e:'🛋',en:'Sofa',es:'Sofá',p:'/ˈsoʊfə/',ex:'"The sofa is comfortable."'},
+    {e:'🛏',en:'Bed',es:'Cama',p:'/bɛd/',ex:'"I sleep in my bed."'},
+    {e:'🪞',en:'Mirror',es:'Espejo',p:'/ˈmɪrər/',ex:'"I look in the mirror."'},
+    {e:'💡',en:'Lamp',es:'Lámpara',p:'/læmp/',ex:'"Turn on the lamp, please."'},
+    {e:'🚪',en:'Door',es:'Puerta',p:'/dɔːr/',ex:'"Open the door."'},
+    {e:'🪟',en:'Window',es:'Ventana',p:'/ˈwɪndoʊ/',ex:'"Close the window."'},
+    {e:'📺',en:'TV',es:'Televisión',p:'/ˌtiːˈviː/',ex:'"I watch TV at night."'},
+  ]},
+  {id:'escritorio',label:'🖊 Escritorio',color:'#0891b2',items:[
+    {e:'📚',en:'Book',es:'Libro',p:'/bʊk/',ex:'"I read a book."'},
+    {e:'📓',en:'Notebook',es:'Cuaderno',p:'/ˈnoʊtbʊk/',ex:'"Write in your notebook."'},
+    {e:'✏️',en:'Pencil',es:'Lápiz',p:'/ˈpɛnsəl/',ex:'"Use a pencil to write."'},
+    {e:'🖊',en:'Pen',es:'Bolígrafo',p:'/pɛn/',ex:'"Write with a pen."'},
+    {e:'📐',en:'Ruler',es:'Regla',p:'/ˈruːlər/',ex:'"Use a ruler to measure."'},
+    {e:'✂️',en:'Scissors',es:'Tijeras',p:'/ˈsɪzərz/',ex:'"Cut with scissors."'},
+    {e:'🖥',en:'Computer',es:'Computadora',p:'/kəmˈpjuːtər/',ex:'"I work on a computer."'},
+    {e:'🖱',en:'Mouse',es:'Ratón (de PC)',p:'/maʊs/',ex:'"Click the mouse."'},
+  ]},
+  {id:'cocina',label:'🍽 Cocina',color:'#059669',items:[
+    {e:'🥄',en:'Spoon',es:'Cuchara',p:'/spuːn/',ex:'"Eat with a spoon."'},
+    {e:'🍴',en:'Fork',es:'Tenedor',p:'/fɔːrk/',ex:'"Use a fork for salad."'},
+    {e:'🔪',en:'Knife',es:'Cuchillo',p:'/naɪf/',ex:'"Cut with a knife."'},
+    {e:'🥛',en:'Glass',es:'Vaso',p:'/ɡlæs/',ex:'"Fill the glass with water."'},
+    {e:'☕',en:'Cup',es:'Taza',p:'/kʌp/',ex:'"I drink tea from a cup."'},
+    {e:'🍳',en:'Pan',es:'Sartén',p:'/pæn/',ex:'"Cook eggs in a pan."'},
+    {e:'🧴',en:'Bottle',es:'Botella',p:'/ˈbɒtəl/',ex:'"The bottle is full."'},
+    {e:'🧺',en:'Basket',es:'Canasta',p:'/ˈbæskɪt/',ex:'"Put it in the basket."'},
+  ]},
+  {id:'bolso',label:'👜 Mis cosas',color:'#d97706',items:[
+    {e:'📱',en:'Phone',es:'Teléfono / Celular',p:'/foʊn/',ex:'"My phone is on the table."'},
+    {e:'👜',en:'Bag',es:'Bolso / Bolsa',p:'/bæɡ/',ex:'"I carry a bag to work."'},
+    {e:'🔑',en:'Keys',es:'Llaves',p:'/kiːz/',ex:'"I forgot my keys!"'},
+    {e:'💳',en:'Wallet',es:'Billetera',p:'/ˈwɒlɪt/',ex:'"My wallet is in my pocket."'},
+    {e:'🕶',en:'Glasses',es:'Lentes / Gafas',p:'/ˈɡlæsɪz/',ex:'"Put on your glasses."'},
+    {e:'☂️',en:'Umbrella',es:'Paraguas',p:'/ʌmˈbrɛlə/',ex:'"Take an umbrella — it\'s raining!"'},
+    {e:'⌚',en:'Watch',es:'Reloj (de pulsera)',p:'/wɒtʃ/',ex:'"What time is on your watch?"'},
+    {e:'🎒',en:'Backpack',es:'Mochila',p:'/ˈbækpæk/',ex:'"I carry books in my backpack."'},
+  ]},
+];
+const allItems=cats.flatMap(c=>c.items.map(i=>({...i,cid:c.id})));
+
+let curCat='casa';
+function buildCtabs(){
+  const c=document.getElementById('ctabs');c.innerHTML='';
+  cats.forEach(cat=>{
+    const b=document.createElement('button');
+    b.className='ctab'+(cat.id===curCat?' on':'');
+    b.textContent=cat.label;
+    if(cat.id!==curCat){b.style.borderColor=cat.color+'55';b.style.color=cat.color;}
+    b.onclick=()=>{curCat=cat.id;buildCtabs();buildVGrid();};
+    c.appendChild(b);
+  });
+}
+function buildVGrid(){
+  const cat=cats.find(c=>c.id===curCat);
+  const g=document.getElementById('vocab-grid');g.innerHTML='';
+  cat.items.forEach(f=>{
+    const d=document.createElement('div');d.className='vcard';
+    d.innerHTML=`<span class="vcard-emoji">${f.e}</span><div class="vcard-en" style="color:${cat.color};">${f.en}</div><div class="vcard-pron">${f.p}</div><div class="vcard-es">${f.es}</div><div class="vcard-ex" style="color:${cat.color}88;">${f.ex}</div><div class="vcard-hint">toca para ver</div><button class="sound-btn" style="margin-top:6px;" onclick="event.stopPropagation();speakBtn(this,'${f.en}')">🔊 Escuchar</button>`;
+    d.onclick=()=>{const open=d.classList.toggle('open');d.style.borderColor=open?cat.color:'#e2e5ef';};
+    g.appendChild(d);
+  });
+}
+function speakBtn(btn,w){speak(w);btn.classList.add('playing');setTimeout(()=>btn.classList.remove('playing'),1400);}
+function revealAll(){document.querySelectorAll('.vcard').forEach(d=>{d.classList.add('open');const cat=cats.find(c=>c.id===curCat);if(cat)d.style.borderColor=cat.color;});}
+function hideAll(){document.querySelectorAll('.vcard').forEach(d=>{d.classList.remove('open');d.style.borderColor='#e2e5ef';});}
+buildCtabs();buildVGrid();
+
+const dialogLines=[
+  {sp:'Teacher',color:'#4f46e5',en:"Good morning! Look at the classroom. What objects do you see?",es:"¡Buenos días! Mira el salón. ¿Qué objetos ves?"},
+  {sp:'Student',color:'#059669',en:"I see a chair, a desk, and a book.",es:"Veo una silla, un escritorio y un libro."},
+  {sp:'Teacher',color:'#4f46e5',en:"Good! And what is on the desk?",es:"¡Bien! ¿Y qué hay sobre el escritorio?"},
+  {sp:'Student',color:'#059669',en:"There is a pen, a notebook, and a computer.",es:"Hay un bolígrafo, un cuaderno y una computadora."},
+  {sp:'Teacher',color:'#4f46e5',en:"Excellent! Now, what do you have in your bag?",es:"¡Excelente! Ahora, ¿qué tienes en tu bolso?"},
+  {sp:'Student',color:'#059669',en:"I have my phone, my wallet, and my keys.",es:"Tengo mi celular, mi billetera y mis llaves."},
+  {sp:'Teacher',color:'#4f46e5',en:"Very good! You are learning fast!",es:"¡Muy bien! ¡Estás aprendiendo rápido!"},
+];
+let showTr=false,dialogPlaying=false,dialogIdx=0;
+function buildDialog(){
+  const c=document.getElementById('dialog-content');
+  dialogLines.forEach(l=>{
+    const d=document.createElement('div');d.className='dialog-line';
+    d.innerHTML=`<button class="sound-btn" onclick="speak('${l.en.replace(/'/g,"\\'")}')">🔊</button><div class="dialog-txt"><span class="dialog-sp" style="color:${l.color};">${l.sp}:</span> <span class="dialog-speech">${l.en}</span> <span class="dialog-tr"> — ${l.es}</span></div>`;
+    c.appendChild(d);
+  });
+}
+function toggleTr(){showTr=!showTr;document.querySelectorAll('.dialog-tr').forEach(t=>t.style.display=showTr?'inline':'none');document.getElementById('btn-tr').textContent=showTr?'Ocultar traducción':'Mostrar traducción';}
+function playFullDialog(){stopAudio();dialogIdx=0;dialogPlaying=true;document.getElementById('btn-full-audio').classList.add('playing');document.getElementById('audio-status').textContent='Reproduciendo...';playNextLine();}
+function playNextLine(){if(dialogIdx>=dialogLines.length||!dialogPlaying){document.getElementById('btn-full-audio').classList.remove('playing');document.getElementById('audio-status').textContent='Audio terminado ✓';dialogPlaying=false;return;}const l=dialogLines[dialogIdx];document.getElementById('audio-status').textContent=l.sp+': '+l.en;const u=new SpeechSynthesisUtterance(l.en);u.lang='en-US';u.rate=0.84;u.pitch=1.05;u.onend=()=>{dialogIdx++;setTimeout(playNextLine,700);};window.speechSynthesis.speak(u);}
+function stopAudio(){dialogPlaying=false;hwDialogPlaying=false;hwReadPlaying=false;window.speechSynthesis.cancel();document.getElementById('btn-full-audio').classList.remove('playing');document.getElementById('audio-status').textContent='Audio detenido';}
+buildDialog();
+
+const listenQs=[
+  {q:'¿Qué tres objetos ve el estudiante en el salón?',opts:['Chair, desk and book','Pen, sofa and cup','Lamp, mirror and TV','Phone, bag and keys'],ans:'Chair, desk and book'},
+  {q:'¿Qué hay sobre el escritorio?',opts:['A chair and a lamp','A pen, notebook and computer','A fork and a spoon','A wallet and keys'],ans:'A pen, notebook and computer'},
+  {q:'¿Qué tiene el estudiante en su bolso?',opts:['Book, pen and scissors','Phone, wallet and keys','TV, lamp and door','Umbrella, watch and backpack'],ans:'Phone, wallet and keys'},
+];
+function buildListenQs(){
+  const c=document.getElementById('listen-qs');
+  listenQs.forEach((q,qi)=>{
+    const d=document.createElement('div');d.className='q-box';
+    const sh=[...q.opts].sort(()=>Math.random()-.5);
+    d.innerHTML=`<div class="q-txt">${qi+1}. ${q.q}</div><div class="opts" id="lq-${qi}"></div>`;
+    c.appendChild(d);
+    sh.forEach(o=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=o;
+      b.onclick=()=>{
+        d.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','err'));
+        if(o===q.ans){b.classList.add('ok');speak('Correct!');}
+        else{b.classList.add('err');d.querySelectorAll('.opt').forEach(x=>{if(x.textContent===q.ans)x.classList.add('ok');});speak('The answer is '+q.ans);}
+      };
+      document.getElementById('lq-'+qi).appendChild(b);
+    });
+  });
+}
+buildListenQs();
+
+const readingText=`This is my living room. On the table, there is a <strong>lamp</strong> and a <strong>phone</strong>. Next to the sofa, I have a <strong>bag</strong> with my <strong>wallet</strong> and my <strong>keys</strong> inside. My <strong>TV</strong> is on the wall. I also have a <strong>book</strong> and a <strong>notebook</strong> on my desk. In the kitchen, there is a <strong>cup</strong>, a <strong>spoon</strong>, and a <strong>fork</strong> on the table. I love my home — everything has its place!`;
+const readingPlain=`This is my living room. On the table, there is a lamp and a phone. Next to the sofa, I have a bag with my wallet and my keys inside. My TV is on the wall. I also have a book and a notebook on my desk. In the kitchen, there is a cup, a spoon, and a fork on the table. I love my home — everything has its place!`;
+document.getElementById('reading-text').innerHTML=readingText;
+
+let readPlaying=false;
+function playReadingAudio(){
+  stopAllAudio();readPlaying=true;
+  document.getElementById('btn-read-audio').classList.add('playing');
+  document.getElementById('read-audio-status').textContent='Reproduciendo texto...';
+  const u=new SpeechSynthesisUtterance(readingPlain);
+  u.lang='en-US';u.rate=0.82;u.pitch=1.0;
+  u.onend=()=>{readPlaying=false;document.getElementById('btn-read-audio').classList.remove('playing');document.getElementById('read-audio-status').textContent='Audio terminado ✓';};
+  window.speechSynthesis.speak(u);
+}
+
+const readingQs=[
+  {q:'¿Qué hay sobre la mesa de la sala?',opts:['A lamp and a phone','A cup and a fork','A book and a pen','A TV and a sofa'],ans:'A lamp and a phone'},
+  {q:'¿Qué está dentro del bolso?',opts:['A book and a phone','A wallet and keys','A mirror and a lamp','A spoon and a fork'],ans:'A wallet and keys'},
+  {q:'¿Qué hay en la cocina?',opts:['A sofa and a TV','A pencil and a ruler','A cup, spoon and fork','A bag and a wallet'],ans:'A cup, spoon and fork'},
+];
+function buildReadingQs(){
+  const c=document.getElementById('reading-qs');
+  readingQs.forEach((q,qi)=>{
+    const d=document.createElement('div');d.className='q-box';
+    const sh=[...q.opts].sort(()=>Math.random()-.5);
+    d.innerHTML=`<div class="q-txt">${qi+1}. ${q.q}</div><div class="opts" id="rq-${qi}"></div>`;
+    c.appendChild(d);
+    sh.forEach(o=>{
+      const b=document.createElement('button');b.className='opt';b.textContent=o;
+      b.onclick=()=>{
+        d.querySelectorAll('.opt').forEach(x=>x.classList.remove('ok','err'));
+        if(o===q.ans){b.classList.add('ok');}else{b.classList.add('err');d.querySelectorAll('.opt').forEach(x=>{if(x.textContent===q.ans)x.classList.add('ok');});}
+      };
+      document.getElementById('rq-'+qi).appendChild(b);
+    });
+  });
+}
+buildReadingQs();
+
+const fillExs=[
+  {parts:['I drink coffee from a'],blank:1,ans:'cup',hint:'(taza)'},
+  {parts:['Write your homework in the'],blank:1,ans:'notebook',hint:'(cuaderno)'},
+  {parts:['I look at my face in the'],blank:1,ans:'mirror',hint:'(espejo)'},
+  {parts:['Take an'],blank:1,ans:'umbrella',hint:'(paraguas — empieza con vocal: "an umbrella")'},
+  {parts:['I carry my books in my'],blank:1,ans:'backpack',hint:'(mochila)'},
+  {parts:['Turn on the'],blank:1,ans:'lamp',hint:'(lámpara)'},
+  {parts:['Cut the paper with'],blank:1,ans:'scissors',hint:'(tijeras)'},
+  {parts:['I forgot my'],blank:1,ans:'keys',hint:'(llaves)'},
+  {parts:['She cooks eggs in a'],blank:1,ans:'pan',hint:'(sartén)'},
+  {parts:['My'],blank:1,ans:'phone',hint:'(celular/teléfono — "My ___ is on the table")'},
+];
+function buildFill(){
+  const c=document.getElementById('fill-area');c.innerHTML='';
+  fillExs.forEach((ex,i)=>{
+    const row=document.createElement('div');row.className='fill-row';
+    let html='<div class="fill-sent">';
+    ex.parts.forEach((part,pi)=>{
+      if(pi===1||ex.parts.length===1){
+        if(pi===0&&ex.parts.length===1){html+=`<span>${part}</span>`;}
+        else if(pi===1){html+=`<input class="fill-inp" id="fi-${i}" type="text" placeholder="..." autocomplete="off"/><span class="fill-hint">${ex.hint}</span>`;}
+      } else {
+        html+=`<span>${part}</span>`;
+      }
+    });
+    if(ex.parts.length===1)html+=`<input class="fill-inp" id="fi-${i}" type="text" placeholder="..." autocomplete="off"/><span class="fill-hint">${ex.hint}</span>`;
+    html+='</div>';
+    row.innerHTML=html;
+    if(row.querySelector('input'))row.querySelector('input').dataset.ans=ex.ans.toLowerCase();
+    c.appendChild(row);
+  });
+}
+function checkFill(){let sc=0;fillExs.forEach((_,i)=>{const inp=document.getElementById('fi-'+i);if(!inp)return;if(inp.value.trim().toLowerCase()===inp.dataset.ans){inp.className='fill-inp ok';sc++;}else inp.className='fill-inp err';});document.getElementById('fill-score').style.display='block';document.getElementById('fill-snum').textContent=sc+'/'+fillExs.length;}
+function revealFill(){fillExs.forEach((_,i)=>{const inp=document.getElementById('fi-'+i);if(inp){inp.value=inp.dataset.ans;inp.className='fill-inp ok';}});}
+function resetFill(){buildFill();document.getElementById('fill-score').style.display='none';}
+buildFill();
+
+const memPairs=[
+  {en:'Book',es:'Libro'},{en:'Chair',es:'Silla'},{en:'Phone',es:'Teléfono'},
+  {en:'Keys',es:'Llaves'},{en:'Mirror',es:'Espejo'},{en:'Cup',es:'Taza'},
+  {en:'Umbrella',es:'Paraguas'},{en:'Backpack',es:'Mochila'},
+];
+let memFlipped=[],memMatched=0;
+function startMemory(){
+  memFlipped=[];memMatched=0;
+  document.getElementById('mem-score').textContent='0 / 8';
+  document.getElementById('mem-win').style.display='none';
+  const pairs=[];
+  memPairs.forEach(p=>{pairs.push({val:p.en,match:p.en,type:'en'});pairs.push({val:p.es,match:p.en,type:'es'});});
+  const sh=pairs.sort(()=>Math.random()-.5);
+  const g=document.getElementById('memory-grid');g.innerHTML='';
+  sh.forEach(c=>{
+    const d=document.createElement('div');d.className='mem-card';
+    d.dataset.match=c.match;d.dataset.face=c.val;d.dataset.type=c.type;
+    d.innerHTML='<span style="font-size:22px;">?</span>';
+    d.onclick=()=>flipMem(d);
+    g.appendChild(d);
+  });
+}
+function flipMem(el){
+  if(el.classList.contains('matched')||el.classList.contains('face')||memFlipped.length>=2)return;
+  el.classList.add('face');
+  const color=el.dataset.type==='en'?'#4f46e5':'#059669';
+  el.innerHTML=`<span style="font-size:10px;color:#aaa;font-weight:700;">${el.dataset.type==='en'?'EN':'ES'}</span><span style="font-size:13px;font-weight:800;color:${color};">${el.dataset.face}</span>`;
+  memFlipped.push(el);
+  if(memFlipped.length===2){
+    const [a,b]=memFlipped;
+    if(a.dataset.match===b.dataset.match&&a!==b){
+      speak(a.dataset.match);
+      a.classList.add('matched');b.classList.add('matched');memMatched++;
+      document.getElementById('mem-score').textContent=memMatched+' / 8';
+      if(memMatched===8){document.getElementById('mem-win').style.display='block';}
+      memFlipped=[];
+    } else {
+      setTimeout(()=>{
+        a.classList.add('wf');b.classList.add('wf');
+        setTimeout(()=>{[a,b].forEach(x=>{x.classList.remove('face','wf');x.innerHTML='<span style="font-size:22px;">?</span>';});memFlipped=[];},650);
+      },500);
+    }
+  }
+}
+startMemory();
+
+const hwDialogLines=[
+  {sp:'Mom',color:'#4f46e5',en:"Where is the lamp? I can't find it.",es:"¿Dónde está la lámpara? No la encuentro."},
+  {sp:'Son',color:'#059669',en:"The lamp is on the table, Mom.",es:"La lámpara está sobre la mesa, mamá."},
+  {sp:'Mom',color:'#4f46e5',en:"Oh! You are right. Thank you.",es:"¡Oh! Tienes razón. Gracias."},
+  {sp:'Dad',color:'#d97706',en:"Has anyone seen the remote control? I need it for the TV.",es:"¿Alguien ha visto el control remoto? Lo necesito para la TV."},
+  {sp:'Son',color:'#059669',en:"It's on the sofa, next to your bag.",es:"Está en el sofá, junto a tu bolso."},
+  {sp:'Dad',color:'#d97706',en:"Perfect! Thanks. Now we can watch TV.",es:"¡Perfecto! Gracias. Ahora podemos ver la TV."},
+];
+let hwDialogPlaying=false,hwDialogIdx=0,showHWTr=false;
+function buildHWDialog(){
+  const c=document.getElementById('hw-dialog');
+  hwDialogLines.forEach(l=>{
+    const d=document.createElement('div');d.className='dialog-line';
+    d.innerHTML=`<button class="sound-btn" onclick="speak('${l.en.replace(/'/g,"\\'")}')">🔊</button><div class="dialog-txt"><span class="dialog-sp" style="color:${l.color};">${l.sp}:</span> <span class="dialog-speech">${l.en}</span> <span class="dialog-tr" style="display:none;"> — ${l.es}</span></div>`;
+    c.appendChild(d);
+  });
+}
+function toggleHWTr(){showHWTr=!showHWTr;document.querySelectorAll('#hw-dialog .dialog-tr').forEach(t=>t.style.display=showHWTr?'inline':'none');document.getElementById('hw-tr-btn').textContent=showHWTr?'Ocultar traducción':'Mostrar traducción';}
+function playHWDialog(){
+  stopHWAudio();hwDialogIdx=0;hwDialogPlaying=true;
+  document.getElementById('hw-audio-btn').classList.add('playing');
+  document.getElementById('hw-audio-status').textContent='Reproduciendo...';
+  playHWLine();
+}
+function playHWLine(){
+  if(hwDialogIdx>=hwDialogLines.length||!hwDialogPlaying){
+    document.getElementById('hw-audio-btn').classList.remove('playing');
+    document.getElementById('hw-audio-status').textContent='Audio terminado ✓';
+    hwDialogPlaying=false;return;
+  }
+  const l=hwDialogLines[hwDialogIdx];
+  document.getElementById('hw-audio-status').textContent=l.sp+': '+l.en;
+  const u=new SpeechSynthesisUtterance(l.en);
+  u.lang='en-US';u.rate=0.84;u.pitch=1.05;
+  u.onend=()=>{hwDialogIdx++;setTimeout(playHWLine,700);};
+  window.speechSynthesis.speak(u);
+}
+function stopHWAudio(){hwDialogPlaying=false;hwReadPlaying=false;window.speechSynthesis.cancel();if(document.getElementById('hw-audio-btn'))document.getElementById('hw-audio-btn').classList.remove('playing');}
+buildHWDialog();
+
+let hwReadPlaying=false;
+function playHWReading(){
+  stopHWAudio();hwReadPlaying=true;
+  document.getElementById('hw-read-btn').classList.add('playing');
+  document.getElementById('hw-read-status').textContent='Reproduciendo texto...';
+  const text="This is my bedroom. I have a bed, a lamp, and a mirror in my room. On my desk, I have a notebook, a pencil, and my phone. Next to the door, there is an umbrella. I always put my keys in my bag. My bedroom is small, but I love it!";
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US';u.rate=0.82;u.pitch=1.0;
+  u.onend=()=>{hwReadPlaying=false;document.getElementById('hw-read-btn').classList.remove('playing');document.getElementById('hw-read-status').textContent='Audio terminado ✓';};
+  window.speechSynthesis.speak(u);
+}
+function stopAllAudio(){dialogPlaying=false;hwDialogPlaying=false;hwReadPlaying=false;readPlaying=false;window.speechSynthesis.cancel();}
+
+const hwFillExs=[
+  {parts:['I need a'],blank:1,ans:'pen',hint:'(bolígrafo)'},
+  {parts:['My'],blank:1,ans:'wallet',hint:'(billetera — "My ___ is in my bag")'},
+  {parts:['I sleep in my'],blank:1,ans:'bed',hint:'(cama)'},
+  {parts:['The'],blank:1,ans:'window',hint:'(ventana — "The ___ is open")'},
+  {parts:['I use a'],blank:1,ans:'spoon',hint:'(cuchara)'},
+  {parts:['She wears'],blank:1,ans:'glasses',hint:'(lentes / gafas)'},
+];
+function buildHWFill(){
+  const c=document.getElementById('hw-fill-area');c.innerHTML='';
+  hwFillExs.forEach((ex,i)=>{
+    const row=document.createElement('div');row.className='fill-row';
+    let html='<div class="fill-sent">';
+    ex.parts.forEach((part,pi)=>{
+      if(part)html+=`<span>${part}</span>`;
+    });
+    html+=`<input class="fill-inp" id="hwfi-${i}" type="text" placeholder="..." autocomplete="off"/><span class="fill-hint">${ex.hint}</span>`;
+    html+='</div>';
+    row.innerHTML=html;
+    row.querySelector('input').dataset.ans=ex.ans.toLowerCase();
+    c.appendChild(row);
+  });
+}
+function checkHWFill(){let sc=0;hwFillExs.forEach((_,i)=>{const inp=document.getElementById('hwfi-'+i);if(!inp)return;if(inp.value.trim().toLowerCase()===inp.dataset.ans){inp.className='fill-inp ok';sc++;}else inp.className='fill-inp err';});document.getElementById('hw-fill-score').style.display='block';document.getElementById('hw-fill-snum').textContent=sc+'/'+hwFillExs.length;}
+function revealHWFill(){hwFillExs.forEach((_,i)=>{const inp=document.getElementById('hwfi-'+i);if(inp){inp.value=inp.dataset.ans;inp.className='fill-inp ok';}});}
+function resetHWFill(){buildHWFill();document.getElementById('hw-fill-score').style.display='none';}
+buildHWFill();
+
+const sections=[
+  {id:'agenda',label:'Plan',color:'#1a1a2e'},
+  {id:'leccion',label:'Vocabulario',color:'#4f46e5'},
+  {id:'listening',label:'Listening',color:'#059669'},
+  {id:'reading',label:'Reading',color:'#d97706'},
+  {id:'writing',label:'Writing',color:'#dc2626'},
+  {id:'memory',label:'Memory',color:'#7c3aed'},
+  {id:'tarea',label:'Tarea',color:'#0891b2'},
+];
+const navEl=document.getElementById('nav');
+sections.forEach(s=>{
+  const b=document.createElement('button');
+  b.className='ntab'+(s.id==='agenda'?' on':'');
+  b.textContent=s.label;
+  if(s.id==='agenda'){b.style.background=s.color;b.style.color='#fff';b.style.borderColor=s.color;}
+  b.dataset.color=s.color;
+  b.onclick=()=>{
+    document.querySelectorAll('.ntab').forEach(x=>{x.classList.remove('on');x.style.background='';x.style.color='';x.style.borderColor='';});
+    b.classList.add('on');b.style.background=s.color;b.style.color='#fff';b.style.borderColor=s.color;
+    document.querySelectorAll('.sec').forEach(x=>x.classList.remove('on'));
+    document.getElementById('sec-'+s.id).classList.add('on');
+  };
+  navEl.appendChild(b);
+});
+</script>
+</body>
+</html>
